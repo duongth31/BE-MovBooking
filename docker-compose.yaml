@@ -11,6 +11,33 @@ services:
       - "5433:5432"
     volumes:
       - booking-db-data:/var/lib/postgresql/data
+  cinema-db:
+    image: postgres:17
+    container_name: cinema-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cinema_db
+      POSTGRES_USER: cinema_user
+      POSTGRES_PASSWORD: cinema_pass
+    ports:
+      - "5434:5432"
+    volumes:
+      - cinema-db-data:/var/lib/postgresql/data
+  
+  payment-db:
+    image: postgres:17
+    container_name: payment-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: payment_user
+      POSTGRES_PASSWORD: payment_pass
+    ports:
+      - "5435:5432"
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
 
 volumes:
   booking-db-data:
+  cinema-db-data:
+  payment-db-data:

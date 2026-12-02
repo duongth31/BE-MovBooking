@@ -9,5 +9,7 @@
 
     <modules>
         <module>booking-service</module>
+        <module>cinema-service</module>
+        <module>payment-service</module>
     </modules>
 </project>
