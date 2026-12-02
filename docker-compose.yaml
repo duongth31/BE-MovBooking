@@ -1,0 +1,16 @@
+services:
+  booking-db:
+    image: postgres:17
+    container_name: booking-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: booking_db
+      POSTGRES_USER: booking_user
+      POSTGRES_PASSWORD: booking_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - booking-db-data:/var/lib/postgresql/data
+
+volumes:
+  booking-db-data:
