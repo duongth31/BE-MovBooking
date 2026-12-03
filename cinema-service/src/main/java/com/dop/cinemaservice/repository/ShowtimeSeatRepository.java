@@ -1,11 +1,13 @@
 package com.dop.cinemaservice.repository;
 
 import com.dop.cinemaservice.entity.ShowtimeSeat;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,7 +23,17 @@ public interface ShowtimeSeatRepository extends JpaRepository<ShowtimeSeat, Long
             """)
     List<ShowtimeSeat> findSeatMap(@Param("showtimeId") Long showtimeId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT ss FROM ShowtimeSeat ss
+            WHERE ss.showtime.id = :showtimeId
+              AND ss.seat.id IN :seatIds
+            ORDER BY ss.id
+            """)
+    List<ShowtimeSeat> lockSeats(@Param("showtimeId") Long showtimeId,
+                                 @Param("seatIds") Collection<Long> seatIds);
 
+                                 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             UPDATE ShowtimeSeat ss

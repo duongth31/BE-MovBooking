@@ -13,6 +13,8 @@ import com.dop.cinemaservice.service.ShowtimeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Clock;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,10 +24,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Fills an empty database with sample data for local development.
- * Showtimes go through ShowtimeService so seat-map generation lives in one place.
- */
+
 @Slf4j
 @Component
 @Profile("dev")
@@ -44,6 +43,9 @@ public class DevDataSeeder implements CommandLineRunner {
     private final MovieRepository movieRepository;
     private final ShowtimeService showtimeService;
 
+    private static final ZoneId CINEMA_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -72,7 +74,7 @@ public class DevDataSeeder implements CommandLineRunner {
         }
 
         // Dev only: ClockConfig comes later (step 5); then take the date from the Clock bean.
-        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        LocalDate tomorrow = LocalDate.now(clock.withZone(CINEMA_ZONE)).plusDays(1);
         int created = 0;
         for (int r = 0; r < rooms.size(); r++) {
             for (int s = 0; s < SLOTS.size(); s++) {
