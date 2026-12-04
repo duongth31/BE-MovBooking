@@ -22,10 +22,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class CinemaConnectionWarmup implements ApplicationRunner {
 
-    /**
-     * No real booking uses this id, and ReleaseSeats is idempotent, so the call
-     * changes nothing on cinema's side. The proto has no read-only call to use instead.
-     */
     static final UUID WARMUP_BOOKING_ID = new UUID(0L, 0L);
 
     private static final int MAX_ATTEMPTS = 3;
@@ -45,8 +41,6 @@ public class CinemaConnectionWarmup implements ApplicationRunner {
                 log.info("gRPC connection to cinema-service is ready (attempt {})", attempt);
                 return;
             } catch (CinemaUnavailableException e) {
-                // A timeout here does not stop the connection attempt: gRPC keeps
-                // connecting in the background, so the next attempt usually succeeds.
                 if (attempt < MAX_ATTEMPTS) {
                     Thread.sleep(PAUSE_BETWEEN_ATTEMPTS.toMillis());
                 }
